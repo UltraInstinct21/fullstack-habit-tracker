@@ -1,6 +1,6 @@
 # HabitTracker
 
-A full-stack web application for tracking daily habits and building positive routines. Built with Express.js, MongoDB, and React.
+A full-stack web application project for tracking daily habits and building positive routines. Built with Express.js, MongoDB, and React.
 
 ## 📋 Table of Contents
 
@@ -77,10 +77,35 @@ HabitTracker/
 - Node.js (v14 or higher)
 - npm or yarn
 - MongoDB (running locally or via cloud)
+- **Docker & Docker Compose** (Optional, for containerized version)
 
 ## 🚀 Installation
 
-### Backend Setup
+### 🐳 Using Docker (Recommended)
+
+The easiest way to run the entire application (Frontend, Backend, and MongoDB) is using Docker Compose.
+
+1. Ensure you have Docker and Docker Compose installed.
+2. Create a `.env` file in the `backend/` directory (see [Configuration](#%E2%9A%99%EF%B8%8F-configuration)).
+3. From the project root, build and start the containers:
+```bash
+docker-compose up --build
+```
+
+The application will be available at:
+- **Frontend**: http://localhost:5173
+- **Backend API**: http://localhost:3000
+- **MongoDB**: Automatically runs internally with a persistent volume
+
+To run in detached mode, use `docker-compose up -d --build`.
+To stop the application, run `docker-compose down`.
+
+---
+<br>
+
+### 💻 Manual Setup
+
+#### Backend Setup
 
 1. Navigate to the backend directory:
 ```bash
@@ -97,7 +122,7 @@ npm install
 npm install dotenv
 ```
 
-### Frontend Setup
+#### Frontend Setup
 
 1. Navigate to the frontend directory:
 ```bash
@@ -132,7 +157,9 @@ PORT=3000
 
 The frontend is configured to connect to the backend at `http://localhost:3000`. Update the API base URL in the frontend components if your backend runs on a different port.
 
-## ▶️ Running the Application
+## ▶️ Running the Application (Manual Setup Only)
+
+If you are not using Docker, you will need to start the servers manually.
 
 ### Start the Backend Server
 
@@ -280,4 +307,4 @@ POST /api/habits/:habitId/log
 
 ---
 
-**Last Updated**: February 2026
+**Last Updated**: March 2026
