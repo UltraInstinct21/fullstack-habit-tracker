@@ -39,9 +39,9 @@ app.use(cors({
   credentials: true
 }));
 
+const mongoUri = process.env.MONGODB_URI?.trim() || 'mongodb://127.0.0.1:27017/default-habit-tracker';
 
-
-mongoose.connect(process.env.MONGODB_URI)
+mongoose.connect(mongoUri)
   .then(() => console.log('Connected!'));
 
 app.use('/auth', authRoutes);

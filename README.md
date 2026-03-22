@@ -12,8 +12,11 @@ A full-stack web application project for tracking daily habits and building posi
 - [Configuration](#configuration)
 - [Running the Application](#running-the-application)
 - [API Documentation](#api-documentation)
-- [Frontend Setup](#frontend-setup)
+- [Frontend Components](#frontend-components)
+- [Database Models](#database-models)
+- [Security Features](#security-features)
 
+<a id="features"></a>
 ## ✨ Features
 
 - **User Authentication**: Secure registration and login with JWT tokens
@@ -22,6 +25,7 @@ A full-stack web application project for tracking daily habits and building posi
 - **User Dashboard**: View all habits and their completion status
 - **Protected Routes**: Secure endpoints with JWT middleware
 
+<a id="tech-stack"></a>
 ## 🛠 Tech Stack
 
 ### Backend
@@ -38,6 +42,7 @@ A full-stack web application project for tracking daily habits and building posi
 - **UI Components**: Shadcn
 - **State Management**: React hooks
 
+<a id="project-structure"></a>
 ## 📂 Project Structure
 
 ```
@@ -72,6 +77,7 @@ HabitTracker/
 └── README.md
 ```
 
+<a id="prerequisites"></a>
 ## 📦 Prerequisites
 
 - Node.js (v14 or higher)
@@ -79,6 +85,7 @@ HabitTracker/
 - MongoDB (running locally or via cloud)
 - **Docker & Docker Compose** (Optional, for containerized version)
 
+<a id="installation"></a>
 ## 🚀 Installation
 
 ### 🐳 Using Docker (Recommended)
@@ -86,8 +93,12 @@ HabitTracker/
 The easiest way to run the entire application (Frontend, Backend, and MongoDB) is using Docker Compose.
 
 1. Ensure you have Docker and Docker Compose installed.
-2. Create a `.env` file in the `backend/` directory (see [Configuration](#%E2%9A%99%EF%B8%8F-configuration)).
-3. From the project root, build and start the containers:
+2. Copy the example environment file:
+```bash
+cp backend/.env.example backend/.env
+```
+3. Update values in `backend/.env` if needed (see [Configuration](#%E2%9A%99%EF%B8%8F-configuration)).
+4. From the project root, build and start the containers:
 ```bash
 docker-compose up --build
 ```
@@ -134,29 +145,43 @@ cd frontend/habbit-tracker
 npm install
 ```
 
+<a id="configuration"></a>
 ## ⚙️ Configuration
 
 ### Backend Environment Variables
 
-Create a `.env` file in the `backend/` directory with the following variables:
+Copy the example file and edit it:
 
-```env
-# MongoDB Connection
-MONGODB_URI=mongodb://127.0.0.1:27017/<your_database>
-
-# JWT Secret Key
-JWT_SECRET=your_secret_key_here
-
-# Server Port
-PORT=3000
+```bash
+cp backend/.env.example backend/.env
 ```
 
-**Important**: Replace `your_secret_key_here` with a strong, random secret key for production.
+Required and optional variables in `backend/.env`:
+
+```env
+# App
+NODE_ENV=development
+PORT=3000
+
+# MongoDB Connection
+MONGODB_URI=mongodb://127.0.0.1:27017/habit-tracker
+
+# Auth
+JWT_SECRET=your_secret_key_here
+SESSION_SECRET=your_session_secret_here
+
+# Google OAuth (optional)
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+```
+
+**Important**: Use strong random secrets for `JWT_SECRET` and `SESSION_SECRET` in production.
 
 ### Frontend Configuration
 
 The frontend is configured to connect to the backend at `http://localhost:3000`. Update the API base URL in the frontend components if your backend runs on a different port.
 
+<a id="running-the-application"></a>
 ## ▶️ Running the Application (Manual Setup Only)
 
 If you are not using Docker, you will need to start the servers manually.
@@ -185,6 +210,7 @@ npm run dev
 
 The frontend will run on `http://localhost:5173`
 
+<a id="api-documentation"></a>
 ## 📡 API Documentation
 
 ### Authentication Endpoints
@@ -266,6 +292,7 @@ POST /api/habits/:habitId/log
 }
 ```
 
+<a id="frontend-components"></a>
 ## 🎨 Frontend Components
 
 - **Navbar**: Navigation component
@@ -275,6 +302,7 @@ POST /api/habits/:habitId/log
 - **TargetCursor**: Custom cursor component
 - And more UI components in `ui/` folder
 
+<a id="database-models"></a>
 ## 📝 Database Models
 
 ### User Model
@@ -297,6 +325,7 @@ POST /api/habits/:habitId/log
 - completed
 - createdAt
 
+<a id="security-features"></a>
 ## 🔒 Security Features
 
 - Password hashing with bcrypt
