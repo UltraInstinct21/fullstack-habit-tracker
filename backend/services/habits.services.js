@@ -1,7 +1,5 @@
 const habitRepository = require('../repositories/habits.repository')
 
-const { getPreviousDate, getAllDates } = require('../utils/date.utils')
-
 exports.createHabit = async (userId, title, description) => {
     userData = {
         userId: userId,
@@ -33,6 +31,30 @@ exports.deleteHabit = async (userId, habitId) => {
         isActive: true,
     }
     return await habitRepository.deleteHabit(userData);
+}
+
+function calculateStreaks(dates) {
+    if (!dates.length) return { currentStreak: 0, longestStreak: 0 };
+
+    let longest = 1, temp = 1;
+    for (let i = 1; i < dates.length; i++) {
+        const diff = (new Date(dates[i]) - new Date(dates[i - 1])) / 86400000;
+        if (diff === 1) { temp++; longest = Math.max(longest, temp); }
+        else { temp = 1; }
+    }
+
+    const today = new Date().toISOString().split("T")[0];
+    const yesterday = new Date(Date.now() - 86400000).toISOString().split("T")[0];
+    const last = dates[dates.length - 1];
+
+    if (last !== today && last !== yesterday) return { currentStreak: 0, longestStreak: longest };
+
+    let current = 1;
+    for (let i = dates.length - 2; i >= 0; i--) {
+        if ((new Date(dates[i + 1]) - new Date(dates[i])) / 86400000 === 1) current++;
+        else break;
+    }
+    return { currentStreak: current, longestStreak: longest };
 }
 
 exports.overview = async (userId, days) => {
@@ -100,6 +122,20 @@ exports.overview = async (userId, days) => {
             logs: habitLogs
         };
     });
+
+    // Streaks — fetch all completed logs and calculate per habit
+    const allLogs = await habitRepository.allCompletedLogs(userId);
+    const habitDates = {};
+    for (const log of allLogs) {
+        const h = log.habitId.toString();
+        if (!habitDates[h]) habitDates[h] = [];
+        habitDates[h].push(log.date.toISOString().split("T")[0]);
+    }
+    for (const habit of resultHabits) {
+        const { currentStreak, longestStreak } = calculateStreaks(habitDates[habit.habitId] || []);
+        habit.currentStreak = currentStreak;
+        habit.longestStreak = longestStreak;
+    }
 
     return { dates, resultHabits };
 

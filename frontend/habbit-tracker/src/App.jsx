@@ -1,5 +1,3 @@
-
-import './App.css'
 import {
   BrowserRouter as Router,
   Routes,
@@ -10,18 +8,15 @@ import Home from './pages/Home';
 import { Login1 } from './pages/Login1';
 import Squares from './components/Squares';
 import LandingPage from './pages/LandingPage';
+import Admin from './pages/Admin';
 import ProtectedRoute from './components/Protected'
+import AdminRoute from './components/AdminRoute'
 
 function App() {
-
-
   return (
-    <div className="w-full h-screen relative flex justify-center items-center">
-
-      {/* Background effect */}
-      <div
-        style={{ width: "100%", height: "100%", position: "relative" }}
-      >
+    <div className="min-h-screen relative">
+      {/* Fixed background */}
+      <div className="fixed inset-0 -z-10">
         <Squares
           speed={0.5}
           squareSize={40}
@@ -31,29 +26,25 @@ function App() {
         />
       </div>
 
-      {/* Foreground content */}
-      <div className="absolute flex flex-col justify-center items-center">
-        <ThemeProvider defaultTheme="dark">
-          <div className="relative z-10 min-h-screen">
-            <div className="relative z-10 min-h-screen">
-              <Router>
-                <Routes>
-                  <Route path="/login" element={<Login1 />} />
-                  <Route path="/" element={<LandingPage />} />
-                  <Route element={<ProtectedRoute />}>
-                    <Route path="/habits" element={<Home />} />
-                  </Route>
-                </Routes>
-              </Router>
-            </div>
-          </div>
-        </ThemeProvider>
-      </div>
-
+      {/* Content */}
+      <ThemeProvider defaultTheme="dark">
+        <div className="relative z-10">
+          <Router>
+            <Routes>
+              <Route path="/login" element={<Login1 />} />
+              <Route path="/" element={<LandingPage />} />
+              <Route element={<ProtectedRoute />}>
+                <Route path="/habits" element={<Home />} />
+              </Route>
+              <Route element={<AdminRoute />}>
+                <Route path="/admin" element={<Admin />} />
+              </Route>
+            </Routes>
+          </Router>
+        </div>
+      </ThemeProvider>
     </div>
   )
 }
 
 export default App
-
-

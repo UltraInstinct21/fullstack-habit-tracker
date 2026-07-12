@@ -39,5 +39,9 @@ exports.createLog = async (userData) => {
     return await habitLogs.create(userData);
 }
 
+exports.allCompletedLogs = async (userId) => {
+    return await habitLogs.find({ userId, status: true }).sort({ date: 1 });
+}
+
 
 

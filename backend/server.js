@@ -9,6 +9,7 @@ const port = process.env.PORT || 3000
 
 const authRoutes = require('./routes/auth.routes')
 const habitRoutes = require('./routes/habits.routes')
+const adminRoutes = require('./routes/admin.routes')
 
 
 
@@ -46,6 +47,7 @@ mongoose.connect(mongoUri)
 
 app.use('/auth', authRoutes);
 app.use('/api/habits', habitRoutes)
+app.use('/api/admin', adminRoutes)
 
 
 

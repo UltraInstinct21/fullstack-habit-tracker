@@ -5,7 +5,6 @@ import { useNavigate } from "react-router-dom"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -23,6 +22,7 @@ const api = axios.create({
 const Navbar = () => {
   const [dayOfWeek, setDayOfWeek] = useState("")
   const [currentDate, setCurrentDate] = useState("")
+  const [userRole, setUserRole] = useState(null)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -39,6 +39,10 @@ const Navbar = () => {
 
     setDayOfWeek(dayString)
     setCurrentDate(dateString)
+
+    api.get("/auth/current-user")
+      .then((res) => setUserRole(res.data.role))
+      .catch(() => {})
   }, [])
 
 const handleLogout = async () => {
@@ -101,6 +105,12 @@ const handleLogout = async () => {
             <DropdownMenuItem onClick={() => navigate("/billing")}>
               Billing
             </DropdownMenuItem>
+
+            {userRole === "admin" && (
+              <DropdownMenuItem onClick={() => navigate("/admin")}>
+                Admin Panel
+              </DropdownMenuItem>
+            )}
 
             <DropdownMenuSeparator />
 

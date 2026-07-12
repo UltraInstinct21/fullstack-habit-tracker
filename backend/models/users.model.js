@@ -19,6 +19,11 @@ const UserSchema = mongoose.Schema({
     type: String,
     default: "local"
   },
+  role: {
+    type: String,
+    enum: ["user", "admin"],
+    default: "user"
+  },
   createdAt: {
     type: Date,
     default: Date.now
