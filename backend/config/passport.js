@@ -60,6 +60,7 @@ function ensureGoogleStrategy() {
                 await user.save();
                 return cb(null, user);
             } catch (err) {
+                console.error(JSON.stringify({ message: 'Google OAuth verify error', error: err?.message || String(err), stack: err?.stack }));
                 return cb(err, null);
             }
         }

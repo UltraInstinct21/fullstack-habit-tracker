@@ -15,6 +15,8 @@ async function connectDB() {
     connectionPromise = mongoose
       .connect(mongoUri, {
         serverSelectionTimeoutMS: 5000,
+        maxPoolSize: 1,
+        minPoolSize: 0,
       })
       .catch((err) => {
         connectionPromise = null;
@@ -25,4 +27,11 @@ async function connectDB() {
   return connectionPromise;
 }
 
-module.exports = { connectDB };
+async function disconnectDB() {
+  connectionPromise = null;
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
+}
+
+module.exports = { connectDB, disconnectDB };

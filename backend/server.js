@@ -66,6 +66,18 @@ app.use('/auth', authRoutes);
 app.use('/api/habits', habitRoutes);
 app.use('/api/admin', adminRoutes);
 
+app.use((err, req, res, next) => {
+  console.error(JSON.stringify({
+    message: 'Express error',
+    method: req.method,
+    path: req.path,
+    error: err?.message || String(err),
+    stack: err?.stack
+  }));
+  if (res.headersSent) return next(err);
+  res.status(err?.status || 500).json({ message: err?.message || 'Internal Server Error' });
+});
+
 if (require.main === module) {
   connectDB()
     .then(() => console.log('Connected!'))

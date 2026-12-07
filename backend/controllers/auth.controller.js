@@ -61,6 +61,7 @@ exports.googleCallback = (req, res) => {
         res.redirect(`${getFrontendUrl()}/habits?token=${token}`);
 
     } catch (error) {
+        console.error(JSON.stringify({ message: 'Google callback error', error: error?.message || String(error), stack: error?.stack }));
         res.status(500).json({ message: error.message });
     }
 };

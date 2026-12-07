@@ -1,7 +1,7 @@
 const habitRepository = require('../repositories/habits.repository')
 
 exports.createHabit = async (userId, title, description) => {
-    userData = {
+    const userData = {
         userId: userId,
         title: title,
         description: description
