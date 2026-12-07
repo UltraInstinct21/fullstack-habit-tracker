@@ -1,8 +1,8 @@
 # HabitTracker
 
-A full-stack web application project for tracking daily habits and building positive routines. Built with Express.js, MongoDB, and React.
+A full-stack web application for tracking daily habits, monitoring streaks, and building consistent routines. Built with Express.js, MongoDB, and React, with support for local Node.js, Docker Compose, Vercel, and Cloudflare Workers.
 
-## 📋 Table of Contents
+## Table of Contents
 
 - [Features](#features)
 - [Tech Stack](#tech-stack)
@@ -11,183 +11,175 @@ A full-stack web application project for tracking daily habits and building posi
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Running the Application](#running-the-application)
+- [Deployment](#deployment)
 - [API Documentation](#api-documentation)
-- [Frontend Components](#frontend-components)
+- [Frontend Overview](#frontend-overview)
 - [Database Models](#database-models)
 - [Security Features](#security-features)
 
 <a id="features"></a>
-## ✨ Features
+## Features
 
-- **User Authentication**: Secure registration and login with JWT tokens
-- **Habit Management**: Create, read, update, and delete habits
-- **Habit Logging**: Track habit completion with timestamps
-- **User Dashboard**: View all habits and their completion status
-- **Protected Routes**: Secure endpoints with JWT middleware
+- **User Authentication**: Registration and login using email/password with JWT tokens (returned in responses and stored in HTTP-only cookies), plus optional Google OAuth 2.0 sign-in.
+- **Habit Management**: Create, update, and soft-delete habits (`isActive` flag).
+- **Habit Logging & Streaks**: Toggle daily habit completion by date and view multi-day overviews with current and longest streak calculations.
+- **Protected & Admin Routes**: Role-based access control (`user` and `admin`) protecting API endpoints and frontend pages.
+- **Flexible Deployment**: Run locally with Node.js, containerize with Docker Compose, or deploy the frontend to Vercel and the backend to Cloudflare Workers.
 
 <a id="tech-stack"></a>
-## 🛠 Tech Stack
+## Tech Stack
 
 ### Backend
-- **Runtime**: Node.js
-- **Framework**: Express.js
-- **Database**: MongoDB
-- **Authentication**: JWT (JSON Web Tokens)
-- **Password Hashing**: bcrypt
+- **Runtime**: Node.js (CommonJS) / Cloudflare Workers (`nodejs_compat`)
+- **Framework**: Express 5
+- **Database**: MongoDB with Mongoose
+- **Authentication**: JWT (`jsonwebtoken`), `express-session`, Passport (`passport-google-oauth20`)
+- **Password Hashing**: `bcryptjs`
+- **Deployment Tooling**: Wrangler
 
 ### Frontend
-- **Framework**: React 18
-- **Build Tool**: Vite
-- **Styling**: Tailwind CSS
-- **UI Components**: Shadcn
-- **State Management**: React hooks
+- **Framework**: React 19
+- **Build Tool**: Vite 7
+- **Routing**: React Router DOM
+- **Styling & UI**: Tailwind CSS v4, Radix UI / Shadcn components, Chakra UI, Lucide icons, GSAP, Three.js (`@react-three/fiber`)
+- **HTTP Client**: Axios
 
 <a id="project-structure"></a>
-## 📂 Project Structure
+## Project Structure
 
-```
-HabitTracker/
+```text
+HabbitTracker/
 ├── backend/
-│   ├── config/              # Configuration files
-│   ├── controllers/         # Request handlers
-│   ├── middlewares/         # Express middlewares
-│   ├── models/             # MongoDB schemas
-│   ├── repositories/       # Data access layer
-│   ├── routes/             # API routes
-│   ├── services/           # Business logic
-│   ├── utils/              # Utility functions
-│   ├── server.js           # Main server file
+│   ├── config/              # Database, environment, and Passport OAuth config
+│   ├── controllers/         # Request handlers (auth, habits, admin)
+│   ├── middlewares/         # Auth (protect) and admin role middlewares
+│   ├── models/              # Mongoose schemas (users, habits, habit_logs)
+│   ├── repositories/        # Database query layer
+│   ├── routes/              # Express route definitions
+│   ├── services/            # Business logic and streak calculation
+│   ├── utils/               # JWT and password helpers
+│   ├── .env.example         # Example backend environment variables
+│   ├── Dockerfile           # Backend container definition
 │   ├── package.json
-│   └── .env                # Environment variables
+│   ├── server.js            # Express app entry point
+│   ├── worker.js            # Cloudflare Workers entry point
+│   └── wrangler.jsonc       # Cloudflare Workers configuration
 │
 ├── frontend/
 │   └── habbit-tracker/
 │       ├── src/
-│       │   ├── pages/      # Page components
-│       │   ├── components/ # Reusable components
-│       │   ├── lib/        # Utility functions
-│       │   ├── assets/     # Static assets
-│       │   ├── App.jsx
-│       │   └── main.jsx
+│       │   ├── components/  # Reusable UI and route guard components
+│       │   ├── lib/         # Axios API client and utilities
+│       │   ├── pages/       # LandingPage, Login1, Home, Admin
+│       │   ├── App.jsx      # Router and layout setup
+│       │   └── main.jsx     # React entry point
+│       ├── .env.example     # Example frontend environment variables
+│       ├── Dockerfile       # Frontend container definition
 │       ├── package.json
-│       ├── vite.config.js
-│       ├── tailwind.config.js
-│       └── tsconfig.json
+│       ├── vercel.json      # Vercel SPA rewrite and build config
+│       └── vite.config.js
 │
+├── docker-compose.yml       # Multi-container setup (MongoDB, backend, frontend)
 └── README.md
 ```
 
 <a id="prerequisites"></a>
-## 📦 Prerequisites
+## Prerequisites
 
-- Node.js (v14 or higher)
-- npm or yarn
-- MongoDB (running locally or via cloud)
-- **Docker & Docker Compose** (Optional, for containerized version)
+- Node.js (v18 or higher recommended)
+- npm
+- MongoDB (local instance or MongoDB Atlas)
+- Docker and Docker Compose (optional, for containerized setup)
 
 <a id="installation"></a>
-## 🚀 Installation
+## Installation
 
-### 🐳 Using Docker (Recommended)
+### Option 1: Using Docker Compose
 
-The easiest way to run the entire application (Frontend, Backend, and MongoDB) is using Docker Compose.
+1. Copy the example environment file for the backend:
+   ```bash
+   cp backend/.env.example backend/.env
+   ```
+2. Update `backend/.env` with your local secrets (see [Configuration](#configuration)). Note that `docker-compose.yml` overrides `MONGODB_URI` to connect to the internal `mongo` service.
+3. Build and start all services from the project root:
+   ```bash
+   docker-compose up --build
+   ```
 
-1. Ensure you have Docker and Docker Compose installed.
-2. Copy the example environment file:
+Default container URLs:
+- **Frontend**: `http://localhost:5173`
+- **Backend API**: `http://localhost:3000`
+- **MongoDB**: Internal container with persistent volume `mongo-data`
+
+Useful Docker commands:
 ```bash
-cp backend/.env.example backend/.env
+# Run in detached mode
+docker-compose up -d --build
+
+# Stop containers
+docker-compose down
 ```
-3. Update values in `backend/.env` if needed (see [Configuration](#%E2%9A%99%EF%B8%8F-configuration)).
-4. From the project root, build and start the containers:
-```bash
-docker-compose up --build
-```
 
-The application will be available at:
-- **Frontend**: http://localhost:5173
-- **Backend API**: http://localhost:3000
-- **MongoDB**: Automatically runs internally with a persistent volume
-
-To run in detached mode, use `docker-compose up -d --build`.
-To stop the application, run `docker-compose down`.
-
----
-<br>
-
-### 💻 Manual Setup
+### Option 2: Manual Setup
 
 #### Backend Setup
-
-1. Navigate to the backend directory:
 ```bash
 cd backend
-```
-
-2. Install dependencies:
-```bash
 npm install
-```
-
-3. Install dotenv (if not already installed):
-```bash
-npm install dotenv
+cp .env.example .env
 ```
 
 #### Frontend Setup
-
-1. Navigate to the frontend directory:
 ```bash
 cd frontend/habbit-tracker
-```
-
-2. Install dependencies:
-```bash
 npm install
+cp .env.example .env
 ```
 
 <a id="configuration"></a>
-## ⚙️ Configuration
+## Configuration
 
-### Backend Environment Variables
+### Backend Environment Variables (`backend/.env`)
 
-Copy the example file and edit it:
-
-```bash
-cp backend/.env.example backend/.env
-```
-
-Required and optional variables in `backend/.env`:
+See `backend/.env.example` for the full template:
 
 ```env
 # App
 NODE_ENV=development
 PORT=3000
 
-# MongoDB Connection
+# Deployment URLs (used for CORS, cookies, and Google OAuth redirects)
+FRONTEND_URL=http://localhost:5173
+# Optional comma-separated extra allowed CORS origins
+# CORS_ORIGINS=https://your-preview.vercel.app
+BACKEND_URL=http://localhost:3000
+
+# Database
 MONGODB_URI=mongodb://127.0.0.1:27017/habit-tracker
 
 # Auth
-JWT_SECRET=your_secret_key_here
-SESSION_SECRET=your_session_secret_here
+JWT_SECRET=replace_with_a_strong_jwt_secret
+SESSION_SECRET=replace_with_a_strong_session_secret
 
 # Google OAuth (optional)
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
 ```
 
-**Important**: Use strong random secrets for `JWT_SECRET` and `SESSION_SECRET` in production.
+Use strong, randomly generated values for `JWT_SECRET` and `SESSION_SECRET` in production, and never commit `.env` or `.dev.vars` files.
 
-### Frontend Configuration
+### Frontend Environment Variables (`frontend/habbit-tracker/.env`)
 
-The frontend is configured to connect to the backend at `http://localhost:3000`. Update the API base URL in the frontend components if your backend runs on a different port.
+See `frontend/habbit-tracker/.env.example`:
+
+```env
+VITE_API_URL=http://localhost:3000
+```
 
 <a id="running-the-application"></a>
-## ▶️ Running the Application (Manual Setup Only)
-
-If you are not using Docker, you will need to start the servers manually.
+## Running the Application
 
 ### Start the Backend Server
-
 ```bash
 cd backend
 
@@ -197,143 +189,183 @@ npm run dev
 # Production mode
 npm start
 ```
-
-The backend server will run on `http://localhost:3000`
+The backend listens on `http://localhost:3000` by default.
 
 ### Start the Frontend Development Server
-
 ```bash
 cd frontend/habbit-tracker
-
 npm run dev
 ```
+The frontend runs on `http://localhost:5173` by default.
 
-The frontend will run on `http://localhost:5173`
+<a id="deployment"></a>
+## Deployment
+
+### Backend on Cloudflare Workers
+
+The backend uses `backend/worker.js` and `backend/wrangler.jsonc` (`nodejs_compat` enabled).
+
+1. Configure `FRONTEND_URL` and `BACKEND_URL` under `"vars"` in `backend/wrangler.jsonc`.
+2. Store all sensitive credentials as Wrangler secrets (never commit them to `wrangler.jsonc`):
+   ```bash
+   cd backend
+   npx wrangler secret put MONGODB_URI
+   npx wrangler secret put JWT_SECRET
+   npx wrangler secret put SESSION_SECRET
+   # Optional if using Google OAuth:
+   npx wrangler secret put GOOGLE_CLIENT_ID
+   npx wrangler secret put GOOGLE_CLIENT_SECRET
+   ```
+3. Ensure your MongoDB Atlas network access allows connections from Cloudflare Workers.
+4. Deploy:
+   ```bash
+   npm run cf:deploy
+   ```
+
+### Frontend on Vercel
+
+The frontend includes `frontend/habbit-tracker/vercel.json` with SPA rewrites configured for Vite.
+
+1. Set the Vercel project root directory to `frontend/habbit-tracker`.
+2. Add the environment variable `VITE_API_URL` pointing to your deployed backend URL (for example, `https://your-worker.workers.dev`).
+3. Deploy via the Vercel dashboard or CLI.
+
+If Google OAuth is enabled, add `<BACKEND_URL>/auth/google/callback` to the authorized redirect URIs in your Google Cloud OAuth 2.0 Client settings.
 
 <a id="api-documentation"></a>
-## 📡 API Documentation
+## API Documentation
 
-### Authentication Endpoints
+### Health Check
+- `GET /health` - Returns `{ "ok": true }`.
 
-#### Register User
-```
-POST /auth/register
-Content-Type: application/json
+### Authentication Endpoints (`/auth`)
 
-{
-  "username": "john_doe",
-  "email": "john@example.com",
-  "password": "secure_password"
-}
-```
+- **Register User**
+  ```http
+  POST /auth/register
+  Content-Type: application/json
 
-#### Login User
-```
-POST /auth/login
-Content-Type: application/json
+  {
+    "username": "jane_doe",
+    "email": "jane@example.com",
+    "password": "your_password"
+  }
+  ```
+- **Login User**
+  ```http
+  POST /auth/login
+  Content-Type: application/json
 
-{
-  "email": "john@example.com",
-  "password": "secure_password"
-}
+  {
+    "email": "jane@example.com",
+    "password": "your_password"
+  }
+  ```
+- **Logout User**: `POST /auth/logout`
+- **Google OAuth**:
+  - `GET /auth/google` - Initiates Google OAuth flow (returns `503` if Google OAuth is not configured)
+  - `GET /auth/google/callback` - Handles OAuth callback and redirects to the frontend with a JWT
+- **Current User**: `GET /auth/current-user` (requires authentication)
 
-Response:
-{
-  "token": "jwt_token",
-  "user": { ... }
-}
-```
+### Habit Endpoints (`/api/habits`)
 
-### Habit Endpoints
+All habit endpoints require authentication via the `token` cookie or `Authorization: Bearer <jwt_token>` header.
 
-All habit endpoints require authentication via JWT token in the Authorization header:
-```
-Authorization: Bearer <jwt_token>
-```
+- **Get Habits Overview & Streaks**
+  ```http
+  GET /api/habits/overview?days=7
+  ```
+- **Create Habit**
+  ```http
+  POST /api/habits
+  Content-Type: application/json
 
-#### Create Habit
-```
-POST /api/habits
-{
-  "title": "Morning Exercise",
-  "description": "30 minutes of running"
-}
-```
+  {
+    "title": "Morning Exercise",
+    "description": "30 minutes of running"
+  }
+  ```
+- **Update Habit**
+  ```http
+  PATCH /api/habits/:habitId
+  Content-Type: application/json
 
-#### Get All Habits
-```
-GET /api/habits
-```
+  {
+    "title": "Morning Yoga",
+    "description": "45 minute yoga session"
+  }
+  ```
+- **Delete Habit (Soft Delete)**
+  ```http
+  DELETE /api/habits/:habitId
+  ```
+- **Toggle / Upsert Habit Log**
+  ```http
+  PATCH /api/habits/:habitId/log
+  Content-Type: application/json
 
-#### Get Habit by ID
-```
-GET /api/habits/:habitId
-```
+  {
+    "date": "2026-01-15"
+  }
+  ```
 
-#### Update Habit
-```
-PUT /api/habits/:habitId
-{
-  "title": "Morning Yoga",
-  "description": "1 hour yoga session"
-}
-```
+### Admin Endpoints (`/api/admin`)
 
-#### Delete Habit
-```
-DELETE /api/habits/:habitId
-```
+All admin endpoints require both authentication and an `admin` role.
 
-#### Log Habit (Mark as completed)
-```
-POST /api/habits/:habitId/log
-{
-  "date": "2024-02-11"
-}
-```
+- `GET /api/admin/users` - List users (without password hashes) along with habit counts and last active dates.
+- `PATCH /api/admin/make-admin` - Promote a user to `admin` by `{ "email": "user@example.com" }`.
 
-<a id="frontend-components"></a>
-## 🎨 Frontend Components
+<a id="frontend-overview"></a>
+## Frontend Overview
 
-- **Navbar**: Navigation component
-- **HabitCard**: Display individual habit cards
-- **HabitForm**: Form for creating/editing habits
-- **TypeText**: Text animation component
-- **TargetCursor**: Custom cursor component
-- And more UI components in `ui/` folder
+### Routes (`src/App.jsx`)
+- `/` - Landing page (`LandingPage`)
+- `/login` - Login and registration (`Login1`)
+- `/habits` - Protected habit dashboard (`Home`)
+- `/admin` - Admin-only user overview (`Admin`)
+
+### Key Components (`src/components/`)
+- `Navbar.jsx` - Navigation bar and user menu
+- `HabitCard1.jsx` - Individual habit display with logging and streak info
+- `HabitForm1.jsx` - Form for creating habits
+- `UpdateCard.jsx` - Modal/card for editing habits
+- `Check1.jsx` - Completion toggle control
+- `Protected.jsx` & `AdminRoute.jsx` - Route guards for authenticated and admin users
+- `Squares.jsx`, `TargetCursor.jsx`, `TypeText.jsx` - Visual and animation components
+- `ui/` - Reusable Shadcn/Radix UI primitives
 
 <a id="database-models"></a>
-## 📝 Database Models
+## Database Models
 
-### User Model
-- username
-- email
-- password (hashed)
-- createdAt
+### User (`users.model.js`)
+- `username`: String
+- `email`: String (required, lowercase)
+- `password`: String (hashed; optional for Google OAuth users)
+- `googleId`: String (for Google OAuth users)
+- `authProvider`: String (defaults to `"local"`)
+- `role`: String (`"user"` | `"admin"`, defaults to `"user"`)
+- `createdAt`: Date
 
-### Habit Model
-- userId (reference to User)
-- title
-- description
-- createdAt
-- updatedAt
+### Habit (`habits.model.js`)
+- `userId`: ObjectId (references `User`, required)
+- `title`: String (required, trimmed)
+- `description`: String
+- `isActive`: Boolean (defaults to `true`)
+- `createdAt`: Date (immutable)
 
-### Habit Log Model
-- habitId (reference to Habit)
-- userId (reference to User)
-- date
-- completed
-- createdAt
+### Habit Log (`habit_logs.model.js`)
+- `habitId`: ObjectId (references `Habit`, required, indexed)
+- `userId`: ObjectId (references `User`, required, indexed)
+- `date`: Date (required)
+- `status`: Boolean (defaults to `false`, required)
+- `createdAt` / `updatedAt`: Date (via Mongoose `timestamps: true`)
 
 <a id="security-features"></a>
-## 🔒 Security Features
+## Security Features
 
-- Password hashing with bcrypt
-- JWT token-based authentication
-- Protected routes with middleware
-- Environment variables for sensitive data
-- CORS configuration
-
----
-
-**Last Updated**: March 2026
+- Password hashing with `bcryptjs`
+- Stateless JWT authentication delivered via HTTP-only cookies and `Authorization` headers
+- Route protection (`protect`) and role-based authorization (`admin`) middlewares
+- Configurable CORS origin allowlist with credential support
+- Environment-based secret management (`.env` locally, Wrangler secrets in production)
