@@ -1,5 +1,6 @@
 const authService = require('../services/auth.services');
 const jwtUtil = require('../utils/jwt.ustil'); // For generating tokens for OAuth users
+const { getFrontendUrl, getAuthCookieOptions } = require('../config/env');
 
 exports.register = async (req, res) => {
     try {
@@ -13,13 +14,7 @@ exports.register = async (req, res) => {
         const token = await authService.register(username, email, password);
 
         // set cookie (same options as login)
-        res.cookie("token", token, {
-            path: "/",
-            expires: new Date(Date.now() + 86400000),
-            secure: false,
-            httpOnly: true,
-            sameSite: "lax"
-        });
+        res.cookie("token", token, getAuthCookieOptions(req));
 
         res.status(201).json({
             message: "User registered successfully",
@@ -41,15 +36,7 @@ exports.login = async (req, res) => {
 
         const token = await authService.login(email, password);
 
-        res.cookie("token", token, {
-            path: "/",
-            expires: new Date(Date.now() + 86400000),
-            secure: false,
-            httpOnly: true,
-            sameSite: "lax"
-        });
-
-
+        res.cookie("token", token, getAuthCookieOptions(req));
 
         res.json({ token });
 
@@ -68,16 +55,10 @@ exports.googleCallback = (req, res) => {
         const token = jwtUtil.generateToken(req.user);
 
         // Set the JWT cookie
-        res.cookie("token", token, {
-            path: "/",
-            expires: new Date(Date.now() + 86400000), // 1 day
-            secure: false, // Set true in production with HTTPS
-            httpOnly: true,
-            sameSite: "lax"
-        });
+        res.cookie("token", token, getAuthCookieOptions(req));
 
         // Redirect back to frontend dashboard with token
-        res.redirect(`http://localhost:5173/habits?token=${token}`);
+        res.redirect(`${getFrontendUrl()}/habits?token=${token}`);
 
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -85,7 +66,8 @@ exports.googleCallback = (req, res) => {
 };
 
 exports.logout = async (req, res) => {
-    res.clearCookie("token");
+    const { expires, ...clearOpts } = getAuthCookieOptions(req);
+    res.clearCookie("token", clearOpts);
     res.json({ message: "Logged out" });
 }
 

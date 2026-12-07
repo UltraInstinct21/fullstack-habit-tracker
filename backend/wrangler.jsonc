@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "habbit-tracker-api",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    }
+  },
+  // Non-secret environment variables. Update FRONTEND_URL to your Vercel production URL before deploying.
+  // Secrets (MONGODB_URI, JWT_SECRET, SESSION_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)
+  // must be set via `npx wrangler secret put <KEY>` (never committed here).
+  "vars": {
+    "FRONTEND_URL": "http://localhost:5173"
+  }
+}

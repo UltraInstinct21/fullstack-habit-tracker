@@ -6,6 +6,11 @@ backend/node_modules/
 frontend/.env
 
 backend/.env
+backend/.dev.vars
+backend/.dev.vars.*
+.wrangler/
+backend/.wrangler/
+backend/worker-configuration.d.ts
 
 build/
 dist/

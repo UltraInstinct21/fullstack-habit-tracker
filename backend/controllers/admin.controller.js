@@ -35,3 +35,21 @@ exports.getAllUsers = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
+
+exports.makeAdmin = async (req, res) => {
+    try {
+        const { email } = req.body;
+        if (!email) return res.status(400).json({ message: "Email required" });
+
+        const user = await userModel.findOneAndUpdate(
+            { email },
+            { role: "admin" },
+            { new: true }
+        );
+        if (!user) return res.status(404).json({ message: "User not found" });
+
+        res.json({ message: `${email} is now an admin` });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};

@@ -14,7 +14,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-import api from '../lib/api'
+import api, { API_URL } from '../lib/api'
 
 
 export function Login1() {
@@ -131,7 +131,7 @@ export function Login1() {
                         Login
                     </Button>
                     <Button variant="outline" className="w-full" onClick={() => {
-                        window.location.href = "http://localhost:3000/auth/google";
+                        window.location.href = `${API_URL}/auth/google`;
                     }}>
                         Login with Google
                     </Button>

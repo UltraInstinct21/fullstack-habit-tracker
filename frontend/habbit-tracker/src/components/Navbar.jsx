@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react"
-import axios from "axios"
 import { useNavigate } from "react-router-dom"
+import api from "../lib/api"
 
 import {
   DropdownMenu,
@@ -13,11 +13,6 @@ import {
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-
-const api = axios.create({
-    baseURL: "http://localhost:3000",
-    withCredentials: true
-});
 
 const Navbar = () => {
   const [dayOfWeek, setDayOfWeek] = useState("")

@@ -1,11 +1,6 @@
 import React, { useState, useEffect } from "react"
-import axios from "axios"
 import { Checkbox } from "@/components/ui/checkbox"
-
-const api = axios.create({
-  baseURL: "http://localhost:3000",
-  withCredentials: true,
-})
+import api from "../lib/api"
 
 const Check1 = ({ logs = {}, habitId }) => {
   const [log, setLogs] = useState(logs)

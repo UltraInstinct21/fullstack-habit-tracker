@@ -34,4 +34,4 @@ const HabitLog = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model("habitLogModel", HabitLog);
+module.exports = mongoose.models.habitLogModel || mongoose.model("habitLogModel", HabitLog);

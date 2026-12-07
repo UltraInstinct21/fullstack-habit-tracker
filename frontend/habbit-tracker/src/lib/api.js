@@ -1,7 +1,12 @@
 import axios from "axios";
 
+// In production this points at the Cloudflare Worker (set VITE_API_URL in Vercel).
+export const API_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:3000";
+
 const api = axios.create({
-    baseURL: "http://localhost:3000",
+    baseURL: API_URL,
+    withCredentials: true,
 });
 
 api.interceptors.request.use((config) => {

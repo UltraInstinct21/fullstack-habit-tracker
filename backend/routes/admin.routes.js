@@ -5,5 +5,6 @@ const { admin } = require('../middlewares/admin');
 const adminController = require('../controllers/admin.controller');
 
 router.get('/users', protect, admin, adminController.getAllUsers);
+router.patch('/make-admin', protect, admin, adminController.makeAdmin);
 
 module.exports = router;

@@ -1,6 +1,6 @@
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const jwtUtil = require('../utils/jwt.ustil');
-const userRepository = require('../repositories/user.repository');4
+const userRepository = require('../repositories/user.repository');
 const passwordUtil = require('../utils/password.util');
 
 

@@ -29,4 +29,4 @@ const HabitSchema = new mongoose.Schema({
     }
 });
 
-module.exports = mongoose.model("habitModel", HabitSchema);
+module.exports = mongoose.models.habitModel || mongoose.model("habitModel", HabitSchema);

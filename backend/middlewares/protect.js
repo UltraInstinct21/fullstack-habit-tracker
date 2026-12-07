@@ -1,5 +1,6 @@
 require('dotenv').config();
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../config/env');
 
 exports.protect = (req, res, next) => {
     try {
@@ -11,7 +12,7 @@ exports.protect = (req, res, next) => {
         if (!token) {
             return res.status(401).json({ message: "Not authenticated" });
         }
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, getJwtSecret());
         req.user = decoded; // { userId, email }
         
 
