@@ -5,6 +5,8 @@ A full-stack web application for tracking daily habits, monitoring streaks, and 
 ## Table of Contents
 
 - [Features](#features)
+- [UI Screenshots](#ui-screenshots)
+- [Architecture](#architecture)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [Prerequisites](#prerequisites)
@@ -25,6 +27,108 @@ A full-stack web application for tracking daily habits, monitoring streaks, and 
 - **Habit Logging & Streaks**: Toggle daily habit completion by date and view multi-day overviews with current and longest streak calculations.
 - **Protected & Admin Routes**: Role-based access control (`user` and `admin`) protecting API endpoints and frontend pages.
 - **Flexible Deployment**: Run locally with Node.js, containerize with Docker Compose, or deploy the frontend to Vercel and the backend to Cloudflare Workers.
+
+<a id="ui-screenshots"></a>
+## UI Screenshots
+
+| Landing Page | Login and Registration |
+| :---: | :---: |
+| ![Landing Page](docs/images/landing-page.png) | ![Login Page](docs/images/login-page.png) |
+| **Habit Dashboard** | **Create Habit Drawer** |
+| ![Habit Dashboard](docs/images/dashboard.png) | ![Create Habit Drawer](docs/images/create-habit.png) |
+
+<a id="architecture"></a>
+## Architecture
+
+### System Architecture
+
+```mermaid
+flowchart TB
+    subgraph Client["Frontend SPA (React + Vite)"]
+        Pages["Pages: LandingPage, Login1, Home, Admin"]
+        Guards["Route Guards: Protected, AdminRoute"]
+        ApiClient["Axios Client (lib/api.js)"]
+        Pages --> Guards --> ApiClient
+    end
+
+    subgraph Backend["Backend API (Express 5)"]
+        Routes["Routes: /auth, /api/habits, /api/admin"]
+        Middleware["Middlewares: protect (JWT), admin (RBAC)"]
+        Controllers["Controllers: auth, habits, admin"]
+        Services["Services: auth.services, habits.services"]
+        Repos["Repositories: user.repository, habits.repository"]
+        Models["Mongoose Models: users, habits, habit_logs"]
+
+        Routes --> Middleware --> Controllers --> Services --> Repos --> Models
+    end
+
+    subgraph Database["MongoDB"]
+        Users[("users")]
+        Habits[("habits")]
+        HabitLogs[("habit_logs")]
+    end
+
+    ApiClient -- "HTTPS REST + Bearer JWT / Cookie" --> Routes
+    Models --> Users
+    Models --> Habits
+    Models --> HabitLogs
+```
+
+### Authentication and Request Flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as "React Frontend"
+    participant Auth as "Express /auth"
+    participant API as "Express /api/habits"
+    participant DB as "MongoDB"
+
+    alt Email and Password Login
+        User->>UI: Submit credentials
+        UI->>Auth: POST /auth/login
+        Auth->>DB: Verify user and password hash
+        DB-->>Auth: User record
+        Auth-->>UI: Set HTTP-only cookie + return JWT
+    else Google OAuth 2.0
+        User->>UI: Click Login with Google
+        UI->>Auth: GET /auth/google
+        Auth-->>User: Redirect to Google consent
+        User->>Auth: GET /auth/google/callback
+        Auth->>DB: Find or create user
+        Auth-->>UI: Set cookie + redirect /habits?token=JWT
+    end
+
+    User->>UI: Toggle habit completion
+    UI->>API: PATCH /api/habits/:habitId/log (JWT)
+    API->>DB: Upsert habit_logs document
+    DB-->>API: Updated log
+    API-->>UI: 200 OK
+```
+
+### Deployment Topology
+
+```mermaid
+flowchart LR
+    Browser["User Browser"]
+
+    subgraph LocalOrDocker["Local / Docker Compose"]
+        LocalWeb["Vite Dev Server (:5173)"]
+        LocalAPI["Express Node Server (:3000)"]
+        LocalDB[("Local MongoDB (:27017)")]
+        LocalWeb --> LocalAPI --> LocalDB
+    end
+
+    subgraph Production["Production Cloud"]
+        Vercel["Vercel (Static Vite SPA)"]
+        Worker["Cloudflare Workers (worker.js + Express)"]
+        Atlas[("MongoDB Atlas")]
+        Vercel -- "VITE_API_URL + CORS" --> Worker --> Atlas
+    end
+
+    Browser --> LocalWeb
+    Browser --> Vercel
+```
 
 <a id="tech-stack"></a>
 ## Tech Stack
@@ -79,6 +183,8 @@ HabbitTracker/
 │       ├── vercel.json      # Vercel SPA rewrite and build config
 │       └── vite.config.js
 │
+├── docs/
+│   └── images/              # UI screenshots referenced in README
 ├── docker-compose.yml       # Multi-container setup (MongoDB, backend, frontend)
 └── README.md
 ```
