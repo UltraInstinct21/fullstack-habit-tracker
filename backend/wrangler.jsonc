@@ -19,6 +19,7 @@
   // Secrets (MONGODB_URI, JWT_SECRET, SESSION_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)
   // must be set via `npx wrangler secret put <KEY>` (never committed here).
   "vars": {
-    "FRONTEND_URL": "http://localhost:5173"
+    "FRONTEND_URL": "https://fullstack-habit-tracker-frontend.vercel.app",
+    "BACKEND_URL": "https://habbit-tracker-api.sarthirajorekar2005.workers.dev"
   }
 }
